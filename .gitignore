@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+_tmp/
+capture_continue.py
+capture_paywall.py

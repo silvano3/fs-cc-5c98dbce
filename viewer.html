@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Funnel Spy — CheaterCatcher</title>
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --bg-card: #161616;
+    --bg-card-2: #1c1c1c;
+    --border: #2a2a2a;
+    --text: #f0f0f0;
+    --text-dim: #9a9a9a;
+    --text-mute: #6a6a6a;
+    --accent: #f97316;
+    --accent-soft: rgba(249,115,22,0.12);
+    --accent-glow: rgba(249,115,22,0.35);
+    --pink: #ec4899;
+    --green: #22c55e;
+    --blue: #3b82f6;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: -apple-system, "SF Pro Display", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  body { display: flex; flex-direction: column; min-height: 100vh; }
+
+  /* HEADER */
+  .header {
+    position: sticky; top: 0; z-index: 100;
+    background: linear-gradient(180deg, #0f0f0f 0%, #0a0a0a 100%);
+    padding: 1.2rem 2rem;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    backdrop-filter: blur(10px);
+  }
+  .header-left { display: flex; align-items: center; gap: 1rem; }
+  .header h1 { margin: 0; font-size: 1.3rem; font-weight: 700; letter-spacing: -0.02em; }
+  .header h1 span { color: var(--accent); }
+  .header .meta { color: var(--text-mute); font-size: 0.85rem; margin-top: 2px; }
+  .header-right { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
+
+  .btn {
+    background: var(--bg-card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 0.5rem 0.9rem;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .btn:hover { background: var(--bg-card-2); border-color: var(--accent); }
+  .btn.primary { background: var(--accent); color: #000; border-color: var(--accent); font-weight: 600; }
+  .btn.primary:hover { background: #fb923c; }
+
+  /* SIDEBAR */
+  .sidebar {
+    position: fixed;
+    left: 0; top: 73px;
+    height: calc(100vh - 73px);
+    width: 240px;
+    background: #111;
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    padding: 1rem 0;
+  }
+  .sidebar h3 { color: var(--text-mute); font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase; padding: 0 1.2rem; margin: 0 0 0.6rem; }
+  .nav-item {
+    display: flex; align-items: center; gap: 0.7rem;
+    padding: 0.55rem 1.2rem;
+    color: var(--text-dim);
+    text-decoration: none;
+    font-size: 0.82rem;
+    border-left: 3px solid transparent;
+    transition: all 0.12s;
+    cursor: pointer;
+  }
+  .nav-item:hover { background: var(--bg-card); color: var(--text); }
+  .nav-item.active { border-left-color: var(--accent); background: var(--accent-soft); color: var(--text); }
+  .nav-num { color: var(--accent); font-weight: 700; min-width: 22px; font-size: 0.75rem; }
+  .nav-type {
+    font-size: 0.62rem;
+    color: var(--text-mute);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-top: 2px;
+  }
+  .nav-title-wrap { flex: 1; overflow: hidden; }
+  .nav-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* MAIN */
+  .main { margin-left: 240px; padding: 2rem 2.5rem 4rem; max-width: 1400px; }
+
+  .filters {
+    display: flex; gap: 0.5rem; margin-bottom: 2rem; flex-wrap: wrap;
+    position: sticky; top: 73px; background: var(--bg); z-index: 50; padding: 0.6rem 0; border-bottom: 1px solid var(--border);
+  }
+  .filter-chip {
+    padding: 0.4rem 0.85rem; border-radius: 999px; background: var(--bg-card); border: 1px solid var(--border);
+    color: var(--text-dim); font-size: 0.78rem; cursor: pointer; transition: all 0.12s;
+  }
+  .filter-chip:hover { color: var(--text); border-color: var(--accent); }
+  .filter-chip.active { background: var(--accent); color: #000; border-color: var(--accent); font-weight: 600; }
+
+  /* ETAPA CARD */
+  .etapa-card {
+    display: grid;
+    grid-template-columns: 70px 360px 1fr;
+    gap: 2rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.6rem;
+    margin-bottom: 1.4rem;
+    transition: all 0.2s;
+    scroll-margin-top: 140px;
+  }
+  .etapa-card:hover { border-color: var(--accent); box-shadow: 0 6px 30px var(--accent-glow); }
+  .etapa-numero {
+    font-size: 3.2rem; font-weight: 800; color: var(--accent);
+    line-height: 1; letter-spacing: -0.04em; text-align: center; padding-top: 0.4rem;
+  }
+  .etapa-num-label {
+    font-size: 0.65rem; color: var(--text-mute); text-transform: uppercase; letter-spacing: 0.15em; margin-top: 0.4rem; text-align: center;
+  }
+
+  .etapa-screenshot { position: relative; }
+  .etapa-screenshot img {
+    width: 100%; max-width: 360px; border-radius: 10px; cursor: zoom-in;
+    border: 1px solid #333; transition: transform 0.2s;
+    background: #fff;
+  }
+  .etapa-screenshot img:hover { transform: scale(1.02); }
+  .etapa-screenshot .badge-zoom {
+    position: absolute; bottom: 8px; right: 8px;
+    background: rgba(0,0,0,0.7); padding: 4px 8px; border-radius: 6px;
+    font-size: 0.65rem; color: white; backdrop-filter: blur(6px);
+  }
+
+  .etapa-analise h2 { margin: 0 0 0.4rem; font-size: 1.4rem; font-weight: 700; letter-spacing: -0.02em; }
+  .etapa-tipo {
+    display: inline-block; padding: 3px 10px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+    font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600;
+    margin-bottom: 0.8rem;
+  }
+  .etapa-url {
+    font-size: 0.72rem; color: var(--text-mute); font-family: ui-monospace, "SF Mono", monospace;
+    word-break: break-all; margin: 0 0 1.2rem;
+  }
+  .field { margin-bottom: 1rem; }
+  .field-label {
+    font-size: 0.65rem; color: var(--text-mute); text-transform: uppercase; letter-spacing: 0.12em;
+    margin-bottom: 0.3rem; font-weight: 600;
+  }
+  .field-value { color: var(--text); font-size: 0.93rem; line-height: 1.5; }
+  .field-value.quote { font-style: italic; color: #e5e5e5; border-left: 3px solid var(--accent); padding-left: 0.8rem; }
+  .field-value.mech { color: var(--text); }
+  .field-value.obs { color: var(--text-dim); font-size: 0.88rem; }
+
+  .actions { display: flex; gap: 0.5rem; margin-top: 1rem; }
+  .copy-btn {
+    background: transparent; border: 1px solid var(--border); color: var(--text-dim);
+    padding: 0.4rem 0.7rem; border-radius: 6px; font-size: 0.75rem; cursor: pointer; font-family: inherit;
+    transition: all 0.12s;
+  }
+  .copy-btn:hover { color: var(--accent); border-color: var(--accent); }
+  .copy-btn.copied { color: var(--green); border-color: var(--green); }
+
+  /* CONNECTOR */
+  .conector {
+    text-align: center; color: var(--accent); font-size: 1.8rem;
+    margin: -0.7rem 0 0.7rem; opacity: 0.6;
+  }
+
+  /* MODAL */
+  .modal {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.92);
+    z-index: 999; justify-content: center; align-items: center; padding: 2rem;
+    cursor: zoom-out;
+  }
+  .modal.active { display: flex; }
+  .modal img { max-width: 95vw; max-height: 95vh; border-radius: 10px; box-shadow: 0 20px 80px rgba(0,0,0,0.8); }
+  .modal-close {
+    position: absolute; top: 1rem; right: 1.5rem;
+    background: var(--bg-card); border: 1px solid var(--border); color: var(--text);
+    width: 38px; height: 38px; border-radius: 50%; cursor: pointer; font-size: 1.1rem;
+  }
+
+  /* FOOTER / SUMMARY */
+  .summary {
+    margin-top: 3rem; padding: 2rem; background: var(--bg-card);
+    border-radius: 14px; border: 1px solid var(--border);
+  }
+  .summary h2 { margin: 0 0 1rem; font-size: 1.1rem; }
+  .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; }
+  .stat { background: #0d0d0d; padding: 1rem; border-radius: 10px; border: 1px solid var(--border); }
+  .stat-num { font-size: 2rem; font-weight: 700; color: var(--accent); line-height: 1; }
+  .stat-label { color: var(--text-dim); font-size: 0.8rem; margin-top: 0.3rem; }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    .sidebar { display: none; }
+    .main { margin-left: 0; padding: 1rem; }
+    .etapa-card { grid-template-columns: 1fr; gap: 1rem; }
+    .etapa-numero { text-align: left; }
+    .etapa-screenshot img { max-width: 100%; }
+  }
+
+  /* PRINT */
+  @media print {
+    .sidebar, .modal, .header-right, .filters, .copy-btn { display: none !important; }
+    .header { position: static; }
+    .main { margin-left: 0; padding: 1rem; max-width: none; }
+    .etapa-card { break-inside: avoid; page-break-inside: avoid; }
+    body { background: white; color: black; }
+    .etapa-card { background: #f5f5f5; border-color: #ccc; }
+    .etapa-numero { color: #e35a00; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <h1>🔍 Funnel Spy — <span>CheaterCatcher</span></h1>
+    <div class="meta" id="meta">carregando…</div>
+  </div>
+  <div class="header-right">
+    <a class="btn" href="relatorio.md" target="_blank">📄 Relatório</a>
+    <a class="btn" href="https://cheatercatcher.ai/" target="_blank">↗ Site original</a>
+    <button class="btn primary" onclick="window.print()">⬇ Exportar PDF</button>
+  </div>
+</div>
+
+<div class="sidebar">
+  <h3>Etapas</h3>
+  <div id="nav-list"></div>
+</div>
+
+<div class="main">
+  <div class="filters" id="filters">
+    <button class="filter-chip active" data-filter="all">Todas</button>
+  </div>
+
+  <div id="cards"></div>
+
+  <div class="summary">
+    <h2>Resumo do funil</h2>
+    <div class="summary-grid" id="summary-grid"></div>
+  </div>
+</div>
+
+<div class="modal" id="modal" onclick="closeModal(event)">
+  <button class="modal-close" onclick="closeModal(event)">✕</button>
+  <img id="modal-img" src="" alt="Screenshot fullscreen">
+</div>
+
+<script type="application/json" id="inline-data">{"concorrente": "CheaterCatcher", "url_inicial": "https://cheatercatcher.ai/", "total_etapas": 21, "etapas": [{"numero": 0, "arquivo": "screenshots/00_etapa.png", "titulo": "CheaterCatcher - Find Dating Profiles", "url": "https://cheatercatcher.ai/", "texto": "cheatercatcher\nHow it works\nSample report\nFAQ\nLogin\nSEARCH\nNEW SEARCH STARTED · AUSTIN, TX\n·\nJUST NOW\nMATCH\n3 ACTIVE PROFILES FOUND · BROOKLYN, NY\n·\n2M AGO\nREPORT\nREPORT DELIVERED · LONDON, UK\n·\n4M AGO\nSEARCH\nTINDER + BUMBLE SCAN · TORONTO, ON\n·\nJUST NOW\nMATCH\nMATCH CONFIRMED 97% · BERLIN, DE\n·\n5M AGO\nCLEAN\nCLEAN REPORT RETURNED · DENVER, CO\n·\n7M AGO\nSEARCH\nNEW SEARCH STARTED · SYDNEY, AU\n·\nJUST NOW\nMATCH\n2 HITS ACROSS 3 APPS · CHICAGO, IL\n·\n1M AGO\nREPORT\nREPORT DELIVERED · PARIS, FR\n·\n10M AGO\nSEARCH\nHINGE SCAN IN PROGRESS · DUBLIN, IE\n·\nJUST NOW\nMATCH\nACTIVE PROFILE DETECTED · SEATTLE, WA\n·\n4M AGO\nCLEAN\nCLEAN REPORT RETURNED · PORTLAND, OR\n·\n13M AGO\nSEARCH\nNEW SEARCH STARTED · AUSTIN, TX\n·\nJUST NOW\nMATCH\n3 ACTIVE PROFILES FOUND · BROOKLYN, NY\n·\n7M AGO\nREPORT\nREPORT DELIVERED · LONDON, UK\n·\n4M AGO\nSEARCH\nTINDER + BUMBLE SCAN · TORONTO, ON\n·\nJUST NOW\nMATCH\nMATCH CONFIRMED 97% · BERLIN, DE\n·\n3M AGO\nCLEAN\nCLEAN REPORT RETURNED · DENVER, CO\n·\n7M AGO\nSEARCH\nNEW SEARCH STARTED · SYDNEY, AU\n·\nJUST NOW\nMATCH\n2 HITS ACROSS 3 APPS · CHICAGO, IL\n·\n6M AGO\nREPORT\nREPORT DELIVERED · PARIS, FR\n·\n10M AGO\nSEARCH\nHINGE SCAN IN PROGRESS · DUBLIN, IE\n·\nJUST NOW\nMATCH\nACTIVE PROFILE DETECTED · SEATTLE, WA\n·\n2M AGO\nCLEAN\nCLEAN REPORT RETURNED · PORTLAND, OR\n·\n13M AGO\nLIVE · 142,000+ SEARCHES RUN\nFind their\nsecret profiles.\n\nDiscreetly check if your partner has an active profile on Tinder, Bumble, or Hinge using AI-powered reverse image and name search. Results in under three minutes.\n\nTinder\nBumble\nHinge\n4,200+ reports delivered this week · 98.7% accuracy\nWho are you searching for?\n\nFind active dating profiles in minutes\n\nMAN\nWOMAN\n🔒 Private\n⚡ Instant\n🎯 99% Accurate\nStart your search\nGet your report in 3 min\n142 people found answers today — will you? 👆\n⎯ AS FEATURED IN\nWIRED\nThe Atlantic\nMSN\nBBC\nEntrepreneur\nThe Globe & Mail\nFORBES\nHOW IT WORKS\nThree steps.\nResults in under three minutes.\n01 / ENTRY\nTell us who you're looking for.\nName, approximate age, and city. Optionally upload a photo for reverse-image matching — we never store it.\nfirst name · Alex\nage · 29\nlocation · Brooklyn, NY\nphoto · uploading…\n02 / SCAN\nWe sweep every major app.\nOur system queries Tinder, Bumble, and Hinge — running face-match, name, and geo filters in parallel.\nTinder\n● 2 matches\nBumble\nscanning\nHinge\n● 1 match\n03 / REPORT\nA private dossier, delivered.\nProfile photos, last active timestamps, bio excerpts, and a confidence score for every match. Yours alone — no one is notified.\nAlex M., 29\nbrooklyn · active 14m ago\nTINDER\nHINGE\nSAMPLE REPORT\nWhat you get.\n\nEvery report includes confirmed matches across Tinder, Bumble, and Hinge — with last seen timestamps, profile photos, bio excerpts, and an AI-generated confidence score for each hit.\n\n✓\nLive activity status\n✓\nConfidence score for every match\n✓\nBio excerpts & profile photos\n✓\n100% private — no trace left on their account\nJordan Hayes\nreport · #CC-0042910 · 14 Apr 2026\n2 HITS\nActive profile — updated yesterday\nlast seen · 12 min ago · confidence 98%\nFOUND\nActive profile — 4 photos\nlast seen · 3h ago · confidence 94%\nFOUND\nNo active profile detected\nsearched · name, photo, geo\nCLEAN\nSTORIES\nThe truth found them.\n“Three minutes and I had an answer I'd been agonizing over for six months. Painful, but freeing.”\nANONYMOUS, 34\nCHICAGO\n“He swore he deleted the apps two years ago. Turns out he'd made a new one last Tuesday.”\nANONYMOUS, 28\nLONDON\n“Clean report. It didn't fix everything — but I stopped being paranoid and started being present.”\nANONYMOUS, 41\nTORONTO\nQUESTIONS\nAnswers first. Awkwardness never.\nWill they know I searched for them?\n+\nNever. We never log into their account, send messages, or leave any trace. Our system uses read-only searches on publicly visible profile data. They will never be notified.\nHow accurate are the matches?\n+\nEvery hit ships with a confidence score. Above 90% means a confirmed face match plus two other identifiers (name, age, city). Below 70% is flagged as “likely” and shown separately.\nWhat", "sig": "d6d6afdf1eb9fd3571aa2be5fbd0f416", "analise": {"tipo": "landing", "headline": "Find their secret profiles.", "subheadline": "Discreetly check if your partner has an active profile on Tinder, Bumble, or Hinge using AI-powered reverse image and name search. Results in under three minutes.", "cta": "Start your search — Get your report in 3 min", "mecanismo": "Prova social ao vivo (ticker de buscas/matches por cidade) + media authority (WIRED, BBC, Forbes) + selo 'AI-powered' + privacidade ('No trace left') + storytelling de descoberta", "observacoes": "Landing densíssima: ticker em tempo real, '142k+ searches', logos de mídia (Wired/Atlantic/MSN/BBC/Entrepreneur/Forbes), 3-step explainer, sample report mockup, depoimentos anônimos, FAQ pré-objeções e CTA repetido. Hero usa medo + alívio implícito (descobrir = liberdade)."}}, {"numero": 1, "arquivo": "screenshots/01_etapa.png", "titulo": "CheaterCatcher - Find Dating Profiles", "url": "https://cheatercatcher.ai/search?gender=man", "texto": "cheatercatcher\n01/18\nNAME\nPRIVATE · ENCRYPTED\nWhat is his name?\n👉\n\nOnly first name (or nickname)\n\nPro Tip: If you are not sure about the spelling or nickname, don't worry, our AI will match similar names and nicknames.\n\nContinue\n\n73% SAID A MALE FRIEND USED TINDER IN A RELATIONSHIP", "sig": "dc3bbd296e85e7222a4db2b0367ae042", "analise": {"tipo": "quiz · entrada", "headline": "What is his name?", "subheadline": "Only first name (or nickname). Pro Tip: our AI will match similar names and nicknames.", "cta": "Continue", "mecanismo": "Compromisso (preencher nome do alvo = dar concretude emocional) + reasoning ('our AI matches similar') + selo 'PRIVATE · ENCRYPTED' no topo", "observacoes": "Banner inferior: '73% SAID A MALE FRIEND USED TINDER IN A RELATIONSHIP' — stat de autoridade reforçando contexto. Header '01/18' deixa o progresso visível pra induzir compromisso (sunk-cost)."}}, {"numero": 2, "arquivo": "screenshots/02_etapa.png", "titulo": "CheaterCatcher - Find Dating Profiles", "url": "https://cheatercatcher.ai/search?gender=man", "texto": "cheatercatcher\n02/18\nAGE\nPRIVATE · ENCRYPTED\nHow old is Alex?\n🎂\n\nWe'll search profiles within ±2 years of this age\n\nWhy we ask: Dating apps allow users to set any age. If you're unsure, we recommend adding a few years to the search range.\n\nContinue\n\nOVER 140,000 HAVE TRUSTED US TO FIND THE TRUTH", "sig": "c1c44db9b581e4c9b11c65768dea91dd", "analise": {"tipo": "quiz · entrada", "headline": "How old is {nome}?", "subheadline": "We'll search profiles within ±2 years of this age. Why we ask: Dating apps allow users to set any age.", "cta": "Continue", "mecanismo": "Personalização (usa nome) + 'Why we ask' justifica fricção + 'over 140,000 trusted us' (autoridade quantitativa)", "observacoes": "Padrão de copy estabelecido: pergunta + razão + selo de confiança. Banner inferior: 'OVER 140,000 HAVE TRUSTED US TO FIND THE TRUTH'."}}, {"numero": 3, "arquivo": "screenshots/03_etapa.png", "titulo": "CheaterCatcher - Find Dating Profiles", "url": "https://cheatercatcher.ai/search?gender=man", "texto": "cheatercatcher\n03/18\nTRUST YOUR GUT\nPRIVATE · ENCRYPTED\nTrust your instincts\n\nThat nagging feeling brought you here. You're not being paranoid.\n\n🧠\n\n85% accuracy\n\nStudies show gut feelings about infidelity are correct 85% of the time\n\n💭\n\nYou deserve answers\n\nThe uncertainty is often worse than knowing the truth\n\n🔍\n\n140,000+ searches\n\nYou're not alone. Thousands trust us every month\n\nSarah M.\n\n@sarahm_22\n\n\"I kept telling myself I was crazy. Turns out I wasn't.\"\n\nContinue\n\nYOUR INTUITION BROUGHT YOU HERE FOR A REASON", "sig": "24e158c876f6cd449c8a98d7fe12d4a2", "analise": {"tipo": "validação emocional · reframing", "headline": "Trust your instincts", "subheadline": "That nagging feeling brought you here. You're not being paranoid.", "cta": "Continue", "mecanismo": "Reframing (paranóia → instinto) + 3 stats (85% accuracy, 'you deserve answers', 140k+ searches) + depoimento Sarah M. 'I kept telling myself I was crazy. Turns out I wasn't.'", "observacoes": "Esta etapa não pede resposta — é puro consolo psicológico no meio do quiz. Combate a auto-culpa que poderia parar o usuário no meio. Banner: 'YOUR INTUITION BROUGHT YOU HERE FOR A REASON'."}}, {"numero": 4, "arquivo": "screenshots/04_etapa.png", "titulo": "CheaterCatcher - Find Dating Profiles", "url": "https://cheatercatcher.ai/search?gender=man", "texto": "cheatercatcher\n04/18\nRELATIONSHIP\nPRIVATE · ENCRYPTED\nWho is Alex to you?\nPartner\nSpouse\nEx\nFriend\nJust Curious\n\nWhy we ask: We tailor our search algorithm based on your relationship type to find the most relevant profiles.\n\nContinue\n\nWE ANALYZE BEHAVIOR PATTERNS TO FIND HIDDEN PROFILES", "sig": "203afec39b87fdc87289f45475905d0f", "analise": {"tipo": "quiz · segmentação", "headline": "Who is {nome} to you?", "subheadline": "Partner / Spouse / Ex / Friend / Just Curious. Why we ask: We tailor our search algorithm based on relationship type.", "cta": "Continue", "mecanismo": "Segmentação que aumenta percepção de personalização ('tailored algorithm') + opções inclusivas (até 'Just Curious') ampliando TAM e diminuindo vergonha", "observacoes": "Incluir 'Just Curious' é genial: dá saída moral pra quem não quer admitir suspeita. Banner: 'WE ANALYZE BEHAVIOR PATTERNS TO FIND HIDDEN PROFILES'."}}, {"numero": 5, "arquivo": "screenshots/05_etapa.png", "titulo": "CheaterCatcher - Find Dating Profiles", "url": "https://cheatercatcher.ai/search?gender=man", "texto": "cheatercatcher\n05/18\nDURATION\nPRIVATE · ENCRYPTED\nHow long have you been together?\n< 6 months\n6 months - 1 year\n1 - 3 years\n3+ years\nMarried\nNot together\n\nDid you know? Accounts created before your relationship started are easier to identify if we know the timeline.\n\nContinue\n\nRELATIONSHIP DURATION HELPS US FILTER OLD ACCOUNTS", "sig": "524edf6dd8f9672b83d91b93f6eb4a67", "analise": {"tipo": "quiz · segmentação", "headline": "How long have you been together?", "subheadline": "< 6 months / 6-1y / 1-3y / 3+y / Married / Not together. Did you know? Accounts created before your relationship started are easier to identify.", "cta": "Continue", "mecanismo": "'Did you know?' = micro-revelação de mecanismo (cria autoridade técnica) + opção 'Not together' inclui pós-término (ex obsession)", "observacoes": "Banner: 'RELATIONSHIP DURATION HELPS US FILTER OLD ACCOUNTS'. Reforça que cada resposta é tecnicamente útil — não é só pesquisa de mercado."}}, {"numero": 6, "arquivo": "screenshots/06_etapa.png", "titulo": "CheaterCatcher - Find Dating Profiles", "url": "https://cheatercatcher.ai/search?gender=man", "texto": "cheatercatcher\n06/18\nRED FLAGS\nPRIVATE · ENCRYPTED\n🚩 Have you noticed any of these?\n\nSelect all that apply\n\n📱\n\nPhone is always face-down or on silent\n\nHiding notifications\n\n🔒\n\nChanged passwords or added new locks\n\nIncreased privacy\n\n🌙\n\nLate night phone usage\n\nWhen they think you're asleep\n\n😤\n\nGets defensive about their phone\n\nOverreaction to simple questions\n\n📵\n\nTakes phone everywhere, even bathroom\n\nNever leaves it unattended\n\n⚡ Select any signs you've noticed, or continue if none apply.\n\nContinue\n\nTHESE PATTERNS OFTEN INDICATE HIDDEN ACTIVITY", "sig": "f098ef4921d3268d619aa7bb72502746", "analise": {"tipo": "quiz · ativação de dor", "headline": "🚩 Have you noticed any of these?", "subheadline": "Phone face-down · Changed passwords · Late night phone usage · Defensive about phone · Takes phone everywhere", "cta": "Continue", "mecanismo": "Check-list de sintomas que ativam reconhecimento ('eu vi isso!') e fortalecem certeza emocional. Multi-select sem limite — quantos mais marcar, mais comprometido fica.", "observacoes": "Cada item tem emoji + linha curta + tagline interpretativa ('Hiding notifications'). Banner: 'THESE PATTERNS OFTEN INDICATE HIDDEN ACTIVITY'. Essencialmente um questionário de 'cheating index' disfarçado de filtro técnico."}}, {"numero": 7, "arquivo": "screenshots/07_etapa.png", "titulo": "CheaterCatcher - Find Dating Profiles", "url": "https://cheatercatcher.ai/search?gender=man", "texto": "cheatercatcher\n07/18\nHAS THIS HAPPENED\nPRIVATE · ENCRYPTED\nHas this happened to you?\n\nSelect any that feel familiar...\n\n💬\n\nThey take forever to text back, but are always on their phone\n\n🚿\n\nThey've started showering right when they get home\n\n😶\n\nThey get quiet or change the subject when you ask about their day\n\n📅\n\nTheir schedule has become unpredictable or 'busy'\n\n💭\n\nSomething just feels... off. You can't explain it\n\n💡\n\nTrust your instincts\n\nYou came here for a reason. Your gut feeling is often right. Let's find out the truth together.\n\nRemember: You deserve to know the truth. The uncertainty is often worse than knowing.\n\nContinue\n\nTHESE SCENARIOS ARE REPORTED BY 78% OF USERS WHO FOUND PROFILES", "sig": "aff325cb99eeff3c8e3678f9734cbf36", "analise": {"tipo": "quiz · ativação de dor (camada emocional)", "headline": "Has this happened to you?", "subheadline": "They take forever to text · Showering right when home · Quiet about their day · Unpredictable schedule · Something feels off", "cta": "Continue", "mecanismo": "Dobra a aposta da etapa 6 mas com cenas relacionais (não comportamento técnico). 'Something just feels... off' = legitimação do irracional.", "observacoes": "Bloco final: '💡 Trust your instincts. You came here for a reason'. Reforço duplo: pergunta sintoma + responde com consolo. Banner: '78% OF USERS WHO FOUND PROFILES'."}}, {"numero": 8, "arquivo": "screenshots/08_etapa.png", "titulo": "CheaterCatcher - Find Dating Profiles", "url": "https://cheatercatcher.ai/search?gender=man", "texto": "cheatercatcher\n08/18\nLOCATION\nPRIVATE · ENCRYPTED\nWhere could he be using Tinder?\n\nChoose any location near their home, workplace, or anywhere they travel.\n\n📍\n\nPrecise location will give you faster results, but you can use approximate areas if you are not sure.\n\nContinue\n\n89% OF SEARCHES FIND A MATCH WITHIN 3 MINUTES", "sig": "e1718e9ba0d9a959dbb2d461532e430c", "analise": {"tipo": "quiz · entrada", "headline": "Where could he be using Tinder?", "subheadline": "Choose any location near their home, workplace, or anywhere they travel.", "cta": "Continue", "mecanismo": "Pedido de input específico (endereço) eleva o 'investimento' do usuário no funil + sugere precisão técnica ('Precise location = faster results')", "observacoes": "Banner: '89% OF SEARCHES FIND A MATCH WITHIN 3 MINUTES' — micro-promessa de resultado rápido prepara expectativa do delivery."}}, {"numero": 9, "arquivo": "screenshots/09_etapa.png", "titulo": "CheaterCatcher - Find Dating Profiles", "url": "https://cheatercatcher.ai/search?gender=man", "texto": "cheatercatcher\n09/18\nAPPS\nPRIVATE · ENCRYPTED\nWhich apps do you suspect they are on?\n\nSelect all that apply\n\nTinder\nBumble\nHinge\nGrindr\nPOF\nOkCupid\n\nFull Scan: Even if you select specific apps, we will perform a broad scan of all major dating networks to ensure nothing is missed.\n\nContinue\n\nWE SCAN MULTIPLE DATABASES SIMULTANEOUSLY", "sig": "1830e9bf8e47c43a6db9420c0c3c2f57", "analise": {"tipo": "quiz · segmentação", "headline": "Which apps do you suspect they are on?", "subheadline": "Tinder / Bumble / Hinge / Grindr / POF / OkCupid. Full Scan: even if you select specific apps, we scan all major networks.", "cta": "Continue", "mecanismo": "'Full Scan' tira a fricção da escolha (não precisa saber qual app) e implica que o produto entrega mais do que pede", "observacoes": "Incluir Grindr quebra heteronormatividade e amplia mercado. Banner: 'WE SCAN MULTIPLE DATABASES SIMULTANEOUSLY'."}}, {"numero": 10, "arquivo": "screenshots/10_etapa.png", "titulo": "CheaterCatcher - Find Dating Profiles", "url": "https://cheatercatcher.ai/search?gender=man", "texto": "cheatercatcher\n10/18\nACTIVE TIMES\nPRIVATE · ENCRYPTED\nWhen do you suspect they're most active?\n\nSelect all times that feel suspicious\n\n🌙\n\nLate at night\n\nWhen you're asleep (11pm - 2am)\n\n💼\n\nDuring work hours\n\nWhen they say they're busy\n\n🚿\n\nIn the bathroom\n\nLong bathroom breaks with phone\n\n🚗\n\nDuring commute\n\nOn the way to/from work\n\n🏃\n\nWhen they're 'out'\n\nGym, errands, with friends\n\n⏰\n\nPeak activity insight\n\nLate night (11pm-2am) is the most common time for secret app usage. Select any times that feel suspicious.\n\nSkip if unsure: This step is optional but helps us narrow down when their profile might be active.\n\nContinue\n\nPEAK ACTIVITY TIMES HELP US NARROW DOWN THE SEARCH", "sig": "288e1ccf72e945b7daa9c3e41f371def", "analise": {"tipo": "quiz · ativação de dor (especificidade)", "headline": "When do you suspect they're most active?", "subheadline": "Late night · Work hours · Bathroom · Commute · When they're 'out'", "cta": "Continue", "mecanismo": "Especifica cenas com aspas em palavras-chave ('out', 'busy') que ressoam com discussões reais. 'Late night (11pm-2am) is the most common time' = autoridade.", "observacoes": "Cada opção tem subtítulo cínico que confirma a suspeita ('Long bathroom breaks with phone'). Banner: 'PEAK ACTIVITY TIMES HELP US NARROW DOWN THE SEARCH'."}}, {"numero": 11, "arquivo": "screenshots/11_etapa.png", "titulo": "CheaterCatcher - Find Dating Profiles", "url": "https://cheatercatcher.ai/search?gender=man", "texto": "cheatercatcher\n11/18\nTHE REALITY\nPRIVATE · ENCRYPTED\nHere's the reality...\n\nThe numbers don't lie. Secret dating app usage is more common than you think.\n\n📊\n\n1 in 3\n\npeople in relationships secretly use dating apps\n\n🕐\n\n18 months\n\naverage time to discover without help\n\n🚫\n\n67%\n\nof cheaters are never caught on their own\n\n💡 The truth may hurt, but living in doubt hurts more.\n\nContinue\n\nKNOWLEDGE IS POWER - THE TRUTH WILL SET YOU FREE", "sig": "42e9cf2ff717ec4c39c2eaeefa09988e", "analise": {"tipo": "stats · ampliação de prevalência", "headline": "Here's the reality...", "subheadline": "1 in 3 people in relationships secretly use dating apps · 18 months average time to discover · 67% of cheaters are never caught on their own", "cta": "Continue", "mecanismo": "Normaliza traição ('1 em 3') + cria urgência ('18 meses') + posiciona produto como única saída ('67% nunca são pegos sozinhos')", "observacoes": "Trio de números bem desenhado: prevalência + custo do tempo + necessidade do produto. Linha-chave: 'The truth may hurt, but living in doubt hurts more'. Banner: 'KNOWLEDGE IS POWER'."}}, {"numero": 12, "arquivo": "screenshots/12_etapa.png", "titulo": "CheaterCatcher - Find Dating Profiles", "url": "https://cheatercatcher.ai/search?gender=man", "texto": "cheatercatcher\n12/18\nLIFE AFTER\nPRIVATE · ENCRYPTED\nLife gets better after the truth\n\nReal stories from people who found clarity and moved forward for the better\n\nAmanda, 28\n3 months ago\n\nI was devastated when I found out. But honestly? It was the push I needed. I'm now with someone who actually deserves me and I've never been happier 🥹💕\n\nMarcus, 34\n2 weeks ago\n\nWasted 4 years with someone who wasn't faithful. Finding out hurt like hell but now I'm engaged to my soulmate. The truth set me free.\n\nSarah, 31\n1 month ago\n\nI thought I was crazy for suspecting him. Turns out my gut was right. Now I trust myself again and I'm in the healthiest relationship of my life ❤️\n\nJake, 29\n6 weeks ago\n\nBest decision I ever made was finding out the truth. Cutting that toxic person off changed everything. My mental health, my confidence, my whole life improved.\n\n✨\n\nYour future self will thank you\n\nWhether you find something or not, knowing the truth is always better than wondering. You deserve peace of mind.\n\nContinue\n\nTHE TRUTH IS THE FIRST STEP TO A BETTER LIFE", "sig": "b6be319e3ec093c94c766612a71eadce", "analise": {"tipo": "social proof · transformação", "headline": "Life gets better after the truth", "subheadline": "Amanda 28, Marcus 34, Sarah 31, Jake 29 — depoimentos de descoberta + nova vida", "cta": "Continue", "mecanismo": "Identidade aspiracional: cada depoimento mostra ARC = descoberta → dor → vida melhor. Mistura gêneros e idades pra cobrir múltiplos avatares.", "observacoes": "Antecipa a objeção 'e se eu descobrir e ficar pior?'. Linha-cinto: '93% of people who found out say they're happier'. Banner: 'THE TRUTH IS THE FIRST STEP TO A BETTER LIFE'."}}, {"numero": 13, "arquivo": "screenshots/13_etapa.png", "titulo": "CheaterCatcher - Find Dating Profiles", "url": "https://cheatercatcher.ai/search?gender=man", "texto": "cheatercatcher\n13/18\nHEALING PATH\nPRIVATE · ENCRYPTED\nWhatever you find, you'll be okay\n\nIf something is found, here's what healing looks like\n\n🫂\n\nDon't panic if we find something\n\nFinding out is the hardest part. After that, it only gets easier. You're already taking the bravest step.\n\n💔\nDAY 1\n\nFeel your feelings\n\nIt's okay to be hurt, angry, or confused. Let it out.\n\n🤝\nWEEK 1\n\nLean on your support system\n\nFriends, family, or a therapist. You don't have to do this alone.\n\n🌱\nMONTH 1\n\nStart rebuilding\n\nFocus on yourself. Rediscover what makes you happy.\n\n✨\nMONTH 3+\n\nStronger than before\n\nYou'll look back and be proud you chose yourself.\n\nRemember: 93% of people who found out say they're happier now than when they were living in doubt.\n\nContinue\n\nYOU'RE STRONGER THAN YOU THINK - WE'RE HERE FOR YOU", "sig": "99e07bf4921576e17e7ab53e3086baf8", "analise": {"tipo": "framing · caminho de cura", "headline": "Whatever you find, you'll be okay", "subheadline": "Day 1 (feel) → Week 1 (lean) → Month 1 (rebuild) → Month 3+ (stronger)", "cta": "Continue", "mecanismo": "Cronograma psicológico que torna o trauma 'gerenciável' e cabível na cabeça do usuário. Reduz medo do que vem depois da descoberta.", "observacoes": "Reforça 93% stat. Cria um 'pacote completo' (não vende só o report, vende a jornada de recuperação). Banner: 'YOU'RE STRONGER THAN YOU THINK'."}}, {"numero": 14, "arquivo": "screenshots/14_etapa.png", "titulo": "CheaterCatcher - Find Dating Profiles", "url": "https://cheatercatcher.ai/search?gender=man", "texto": "cheatercatcher\n14/18\nTRAVEL\nPRIVATE · ENCRYPTED\nDo they travel often?\nYes\nOccasionally\nRarely\nNever\n\nWhy this matters: We can check if they are using features like Tinder Passport to browse profiles in other cities before they arrive.\n\nContinue\n\nTINDER PASSPORT FEATURES CAN REVEAL TRAVEL ACTIVITY", "sig": "292f7364b16558772bed8c50d3754465", "analise": {"tipo": "quiz · segmentação técnica", "headline": "Do they travel often?", "subheadline": "Yes / Occasionally / Rarely / Never. Why this matters: Tinder Passport features.", "cta": "Continue", "mecanismo": "Reintroduz quiz técnico depois de duas telas emocionais — mantém ritmo e legitima autoridade", "observacoes": "Menciona feature real do Tinder (Passport) — eleva credibilidade técnica. Banner: 'TINDER PASSPORT FEATURES CAN REVEAL TRAVEL ACTIVITY'."}}, {"numero": 15, "arquivo": "screenshots/15_etapa.png", "titulo": "CheaterCatcher - Find Dating Profiles", "url": "https://cheatercatcher.ai/search?gender=man", "texto": "cheatercatcher\n15/18\nPHONE\nPRIVATE · ENCRYPTED\nWhat type of phone do they use?\niPhone\nAndroid\nOther / Unknown\n\nTech Analysis: Different devices leave different digital footprints. This helps us narrow down account activity patterns.\n\nContinue\n\nPHONE DATA HELPS IDENTIFY APP USAGE PATTERNS", "sig": "200137099f6e3d896546817d6324c58d", "analise": {"tipo": "quiz · segmentação técnica", "headline": "What type of phone do they use?", "subheadline": "iPhone / Android / Other / Unknown. Different devices leave different digital footprints.", "cta": "Continue", "mecanismo": "Pergunta técnica que aumenta crença na precisão ('digital footprints')", "observacoes": "Quase sem valor de filtro real, mas serve pra manter percepção de algoritmo sofisticado. Banner: 'PHONE DATA HELPS IDENTIFY APP USAGE PATTERNS'."}}, {"numero": 16, "arquivo": "screenshots/16_etapa.png", "titulo": "CheaterCatcher - Find Dating Profiles", "url": "https://cheatercatcher.ai/search?gender=man", "texto": "cheatercatcher\n16/18\nANALYSIS\nPRIVATE · ENCRYPTED\nSuccess Stories\n\nSee how others found the truth with Cheater Catcher.\n\n142 people found answers today\n\nJessica Wu\n@jesswu_tech\n\nFinally a tool that actually scans multiple platforms. Used it for a friend and we got instant results.\n\n2:30 PM · Dec 8, 2025 · 12.5K Views\nMike Ross\n@mross_design\n\nThe accuracy is kind of scary tbh. But super useful if you have suspicions.\n\n9:45 AM · Dec 9, 2025 · 8,942 Views\nSarah Jenkins\n@sarahj_88\n\nI was hesitant but the photo match feature confirmed everything instantly. Worth every penny.\n\n4:15 PM · Dec 10, 2025 · 5,231 Views\nDavid Chen\n@dchen_nyc\n\nFound exactly what I was looking for in less than 5 minutes. The detailed report was very thorough.\n\n11:20 AM · Dec 11, 2025 · 3,890 Views\n\n🚀 Next Step: Upload a photo to increase search accuracy by 47%.\n\nContinue\n\nANALYZING YOUR DATA AGAINST 50M+ PROFILES...", "sig": "af351aadaf7baa7ccd51824e25859ecc", "analise": {"tipo": "social proof · Twitter mockup", "headline": "Success Stories", "subheadline": "Tweets mockados: Jessica Wu, Mike Ross, Sarah Jenkins, David Chen", "cta": "Continue", "mecanismo": "Formato de timeline do Twitter (handles, datas, view counts) cria sensação de viralidade orgânica e prova de adoção mainstream", "observacoes": "Linha de upsell embutida: '🚀 Next Step: Upload a photo to increase search accuracy by 47%'. Banner: 'ANALYZING YOUR DATA AGAINST 50M+ PROFILES'."}}, {"numero": 17, "arquivo": "screenshots/17_etapa.png", "titulo": "CheaterCatcher - Find Dating Profiles", "url": "https://cheatercatcher.ai/search?gender=man", "texto": "cheatercatcher\n17/18\nPHOTOS\nPRIVATE · ENCRYPTED\nAdd photos for better accuracy\n\nOur AI can match faces across dating profiles. This step is optional but highly recommended.\n\nClick to upload photos\n\nPNG, JPG up to 10MB each\n\nPro Tip: Upload clear face photos from social media for the best results. Our AI can match even with different angles and lighting.\n\nContinue\n\nPHOTO RECOGNITION INCREASES ACCURACY BY 47%", "sig": "0f9077f77971fd3427ade610d2499615", "analise": {"tipo": "quiz · upload opcional", "headline": "Add photos for better accuracy", "subheadline": "Our AI can match faces across dating profiles. Optional but highly recommended.", "cta": "Continue", "mecanismo": "Pede o ativo de maior valor (foto) com framing técnico ('face recognition'). Opcional reduz fricção; '47% accuracy boost' incentiva.", "observacoes": "Banner: 'PHOTO RECOGNITION INCREASES ACCURACY BY 47%'. Este é o último pedido antes do loading — coleta máxima de dados pra justificar o report."}}, {"numero": 18, "arquivo": "screenshots/18_etapa.png", "titulo": "CheaterCatcher - Find Dating Profiles", "url": "https://cheatercatcher.ai/search?gender=man", "texto": "💔\ncheater catcher\nSearching for Alex\n\nAge 29 • Near Alex\n\nLive\nChecking Hinge accounts...\n40%\n\n8 potential profiles found matching your search\n\nA*\n\n30 yo\n\nLocation\n\n2.9 mi\n\nM*\n\n29 yo\n\nLocation\n\n1.8 mi\n\nA*\n\n30 yo\n\nLocation\n\n2.3 mi\n\nJ*\n\n28 yo\n\nLocation\n\n1.0 mi\n\nM*\n\n29 yo\n\nLocation\n\n2.0 mi\n\nA*\n\n28 yo\n\nLocation\n\n2.0 mi\n\nA*\n\n30 yo\n\nLocation\n\n2.0 mi\n\nA*\n\n28 yo\n\nLocation\n\n2.1 mi", "sig": "8645382f41126882dedd75111072dd02", "analise": {"tipo": "loading animation (theater)", "headline": "Searching for {nome}", "subheadline": "Live · Connecting to Tinder database... 23% → Scanning Bumble profiles... 36%", "cta": "(nenhum — espera automática)", "mecanismo": "Loading theatrical com avatares borrados, percentuais subindo, contadores de 'X potential profiles found' constrói expectativa e justifica preço", "observacoes": "Etapa crítica: gera a ilusão de pesquisa real em bancos privados (que não existe). Mostra '10 potential profiles found' antes do paywall — o gatilho da curiosidade que sustenta a conversão."}}, {"numero": 19, "arquivo": "screenshots/19_etapa.png", "titulo": "CheaterCatcher - Find Dating Profiles", "url": "https://cheatercatcher.ai/search?gender=man", "texto": "💔\ncheater catcher\nSearching for Alex\n\nAge 29 • Near Alex\n\nKeyboard shortcuts\nMap data ©2026 Google\nTerms\nReport a map error\nReport is ready!\nWhere should we send your report?\n👉\ni\nAccess the results\n\n98% probability of finding Alex\n\nWe respect your privacy and are committed to protecting your personal data.", "sig": "04fa721df8b2b8b597d6e2144c8723f4", "analise": {"tipo": "email gate (modal)", "headline": "(modal sobre o loading) — pedido de email para acessar resultados", "subheadline": "(input email + Access the results)", "cta": "Access the results", "mecanismo": "Email gate clássico entre loading e paywall: captura lead mesmo que não converta, e gera abandoned-cart retargeting", "observacoes": "Aparece em popup sobre a tela 18. Provavelmente trigger por scroll ou timer no loading. Permite recuperação por email marketing."}}, {"numero": 20, "arquivo": "screenshots/20_etapa.png", "titulo": "CheaterCatcher - Find Dating Profiles", "url": "https://cheatercatcher.ai/checkout?name=Alex&age=29&city=Alex&gender=man&email=spy.report.alex%40gmail.com&cs=seti_1Tf2NMFfPITONSrd8bRVOnD8_secret_UeL3Z7ww7KAS5mZBh5dqbUR8vyIq61f&cid=cus_UeL35BwHK266RW", "texto": "cheatercatcher\nGet the report\nResults for Alex\n\nNear Alex • Age 29\n\nProfile Match Score\n98%\n6 potential profiles\nHigh probability profiles\n\nA*\n\n29 yo\n\nLocation\n\n2.0 mi\n\nA*\n\n29 yo\n\nLocation\n\n2.3 mi\n\nA*\n\n29 yo\n\nLocation\n\n2.6 mi\n\nA*\n\n29 yo\n\nLocation\n\n2.9 mi\n\nA*\n\n29 yo\n\nLocation\n\n3.2 mi\n\nA*\n\n29 yo\n\nLocation\n\n3.5 mi\n\nA*\n\n29 yo\n\nLocation\n\n3.8 mi\n\nA*\n\n29 yo\n\nLocation\n\n4.1 mi\n\nA*\n\n29 yo\n\nLocation\n\n4.4 mi\n\nA*\n\n29 yo\n\nLocation\n\n4.7 mi\n\nA*\n\n29 yo\n\nLocation\n\n5.0 mi\n\nA*\n\n29 yo\n\nLocation\n\n5.3 mi\n\nA*\n\n29 yo\n\nLocation\n\n5.6 mi\n\nA*\n\n29 yo\n\nLocation\n\n5.9 mi\n\nA*\n\n29 yo\n\nLocation\n\n6.2 mi\n\nA*\n\n29 yo\n\nLocation\n\n6.5 mi\n\nA*\n\n29 yo\n\nLocation\n\n6.8 mi\n\nA*\n\n29 yo\n\nLocation\n\n7.1 mi\n\nA*\n\n29 yo\n\nLocation\n\n7.4 mi\n\nA*\n\n29 yo\n\nLocation\n\n7.7 mi\n\nA*\n\n29 yo\n\nLocation\n\n2.0 mi\n\nA*\n\n29 yo\n\nLocation\n\n2.3 mi\n\nA*\n\n29 yo\n\nLocation\n\n2.6 mi\n\nA*\n\n29 yo\n\nLocation\n\n2.9 mi\n\nA*\n\n29 yo\n\nLocation\n\n3.2 mi\n\nA*\n\n29 yo\n\nLocation\n\n3.5 mi\n\nA*\n\n29 yo\n\nLocation\n\n3.8 mi\n\nA*\n\n29 yo\n\nLocation\n\n4.1 mi\n\nA*\n\n29 yo\n\nLocation\n\n4.4 mi\n\nA*\n\n29 yo\n\nLocation\n\n4.7 mi\n\nA*\n\n29 yo\n\nLocation\n\n5.0 mi\n\nA*\n\n29 yo\n\nLocation\n\n5.3 mi\n\nA*\n\n29 yo\n\nLocation\n\n5.6 mi\n\nA*\n\n29 yo\n\nLocation\n\n5.9 mi\n\nA*\n\n29 yo\n\nLocation\n\n6.2 mi\n\nA*\n\n29 yo\n\nLocation\n\n6.5 mi\n\nAccess detailed report now\n50% discount expires in 03:44\nDetailed report\nProfile details\nLatest app activity\nAlerts for new activity\n$\n0\n99\nper day\n\n$29.99/mo\n\nOr pay with card\nPay & Access the report\nGuaranteed safe & secure checkout by Stripe\n\nWe've automatically applied a discount to your first subscription price. The subscription will automatically renew at $59.99/month unless canceled before the renewal date. Cancel anytime by emailing support@cheatercatcher.ai. You agree to our Terms of Use and Privacy Policy.\n\nVISA\nAMEX\nTrusted by 500,000+ users\n\n98%\n\nAccuracy Rate\n\n500K+\n\nSearches\n\n4.9★\n\nUser Rating\n\nWhat our users say\nFound what I needed to know\n\nI had my suspicions and this service confirmed them. The report was detailed and accurate. Worth every penny for peace of mind.\n\nSarah M.\n\nQuick and accurate results\n\nGot my results in under 5 minutes. The interface was easy to use and the report was comprehensive. Highly recommend.\n\nMike T.\n\nFinally got closure\n\nAfter months of wondering, I finally have answers. The service was discreet and professional. Thank you for helping me find the truth.\n\nJennifer K.\n\n🔒 100% Discreet & Private\n\nYour search is completely confidential. We never notify the person you're searching for or share your information with anyone.\n\nQuestions? Contact us at support@cheatercatcher.ai", "sig": "8b48731d6c2a0aaa4a24f45c67e0613d", "analise": {"tipo": "paywall · checkout", "headline": "Results for Alex — Profile Match Score 98%", "subheadline": "High probability profiles (4 borrados) · Detailed report (Profile details + Latest app activity + Alerts for new activity) · 95% discount expires in 09:56 · $0.99 first day", "cta": "Pay & Access the report (Stripe / Pay with Link)", "mecanismo": "Trial loss-leader ($0.99/dia) + escassez (timer 09:56) + desconto âncora (95% off) + prévia censurada (4 fotos borradas) + selo de match alto (98%) + 'Trusted by 500,000+ users · 4.9★' + reviews 'Found what I needed to know'", "observacoes": "Estrutura clássica de tripwire: $0.99 trial → recorrência. CRO completo: Profile Match Score como recompensa imediata, fotos borradas como curiosity gap, timer como escassez. Reviews abaixo do fold quebram objeção final."}}]}</script>
+<script>
+let DATA = null;
+let activeFilter = 'all';
+
+async function load() {
+  const inlineEl = document.getElementById('inline-data');
+  if (inlineEl) {
+    DATA = JSON.parse(inlineEl.textContent);
+  } else {
+    const res = await fetch('./etapas.json');
+    DATA = await res.json();
+  }
+
+  const dataCapturaEl = document.getElementById('meta');
+  dataCapturaEl.textContent = `${DATA.total_etapas} etapas · capturado em ${new Date().toLocaleDateString('pt-BR')}`;
+
+  renderFilters();
+  renderNav();
+  renderCards();
+  renderSummary();
+}
+
+function tipoCategoria(tipo) {
+  if (!tipo) return 'outra';
+  const t = tipo.toLowerCase();
+  if (t.includes('landing')) return 'landing';
+  if (t.includes('quiz')) return 'quiz';
+  if (t.includes('loading')) return 'loading';
+  if (t.includes('email')) return 'email';
+  if (t.includes('paywall') || t.includes('checkout')) return 'paywall';
+  if (t.includes('proof') || t.includes('framing') || t.includes('stats') || t.includes('validação') || t.includes('story')) return 'persuasao';
+  return 'outra';
+}
+
+const COR_CATEGORIA = {
+  landing: '#3b82f6',
+  quiz: '#a78bfa',
+  loading: '#eab308',
+  email: '#06b6d4',
+  paywall: '#22c55e',
+  persuasao: '#ec4899',
+  outra: '#6b7280'
+};
+
+function renderFilters() {
+  const container = document.getElementById('filters');
+  const tipos = new Set();
+  DATA.etapas.forEach(e => tipos.add(tipoCategoria(e.analise?.tipo)));
+
+  const labels = {
+    all: 'Todas',
+    landing: '🏠 Landing',
+    quiz: '❓ Quiz',
+    persuasao: '💬 Persuasão',
+    loading: '⏳ Loading',
+    email: '✉️ Email gate',
+    paywall: '💳 Paywall',
+    outra: '· Outra'
+  };
+
+  container.innerHTML = '';
+  Object.keys(labels).forEach(k => {
+    if (k !== 'all' && !tipos.has(k)) return;
+    const b = document.createElement('button');
+    b.className = 'filter-chip' + (k === 'all' ? ' active' : '');
+    b.dataset.filter = k;
+    b.textContent = labels[k];
+    b.onclick = () => setFilter(k);
+    container.appendChild(b);
+  });
+}
+
+function setFilter(f) {
+  activeFilter = f;
+  document.querySelectorAll('.filter-chip').forEach(c => {
+    c.classList.toggle('active', c.dataset.filter === f);
+  });
+  renderCards();
+}
+
+function renderNav() {
+  const list = document.getElementById('nav-list');
+  list.innerHTML = '';
+  DATA.etapas.forEach(e => {
+    const cat = tipoCategoria(e.analise?.tipo);
+    const a = document.createElement('a');
+    a.className = 'nav-item';
+    a.href = '#etapa-' + e.numero;
+    a.innerHTML = `
+      <span class="nav-num">${String(e.numero).padStart(2, '0')}</span>
+      <div class="nav-title-wrap">
+        <div class="nav-title">${escapeHtml(e.analise?.headline?.slice(0, 30) || 'Etapa ' + e.numero)}</div>
+        <div class="nav-type" style="color:${COR_CATEGORIA[cat]}">${escapeHtml(e.analise?.tipo || '')}</div>
+      </div>
+    `;
+    list.appendChild(a);
+  });
+}
+
+function renderCards() {
+  const cont = document.getElementById('cards');
+  cont.innerHTML = '';
+  DATA.etapas.forEach((e, i) => {
+    const cat = tipoCategoria(e.analise?.tipo);
+    if (activeFilter !== 'all' && cat !== activeFilter) return;
+
+    const card = document.createElement('div');
+    card.className = 'etapa-card';
+    card.id = 'etapa-' + e.numero;
+    card.innerHTML = `
+      <div>
+        <div class="etapa-numero">${String(e.numero).padStart(2, '0')}</div>
+        <div class="etapa-num-label">Etapa</div>
+      </div>
+      <div class="etapa-screenshot">
+        <img src="./${e.arquivo}" alt="Screenshot etapa ${e.numero}" onclick="openModal('./${e.arquivo}')" loading="lazy">
+        <div class="badge-zoom">click p/ zoom</div>
+      </div>
+      <div class="etapa-analise">
+        <span class="etapa-tipo" style="color:${COR_CATEGORIA[cat]};background:${COR_CATEGORIA[cat]}22">${escapeHtml(e.analise?.tipo || '')}</span>
+        <h2>${escapeHtml(e.analise?.headline || '(sem headline)')}</h2>
+        ${e.analise?.subheadline ? `<div class="field">
+          <div class="field-label">Sub / copy de apoio</div>
+          <div class="field-value quote">${escapeHtml(e.analise.subheadline)}</div>
+        </div>` : ''}
+        ${e.analise?.cta ? `<div class="field">
+          <div class="field-label">CTA</div>
+          <div class="field-value"><strong>${escapeHtml(e.analise.cta)}</strong></div>
+        </div>` : ''}
+        ${e.analise?.mecanismo ? `<div class="field">
+          <div class="field-label">Mecanismo de persuasão</div>
+          <div class="field-value mech">${escapeHtml(e.analise.mecanismo)}</div>
+        </div>` : ''}
+        ${e.analise?.observacoes ? `<div class="field">
+          <div class="field-label">Observações</div>
+          <div class="field-value obs">${escapeHtml(e.analise.observacoes)}</div>
+        </div>` : ''}
+        <p class="etapa-url">${escapeHtml(e.url || '')}</p>
+        <div class="actions">
+          <button class="copy-btn" onclick="copyCopy(this, ${e.numero})">📋 Copiar copy bruta</button>
+          <button class="copy-btn" onclick="copyAnalysis(this, ${e.numero})">📊 Copiar análise</button>
+        </div>
+      </div>
+    `;
+    cont.appendChild(card);
+
+    // conector
+    if (i < DATA.etapas.length - 1) {
+      const conn = document.createElement('div');
+      conn.className = 'conector';
+      conn.textContent = '↓';
+      cont.appendChild(conn);
+    }
+  });
+}
+
+function renderSummary() {
+  const grid = document.getElementById('summary-grid');
+  const tipos = {};
+  const ctas = [];
+  DATA.etapas.forEach(e => {
+    const t = e.analise?.tipo || '?';
+    tipos[t] = (tipos[t] || 0) + 1;
+    if (e.analise?.cta && !ctas.includes(e.analise.cta)) ctas.push(e.analise.cta);
+  });
+
+  const html = [
+    `<div class="stat"><div class="stat-num">${DATA.total_etapas}</div><div class="stat-label">etapas mapeadas</div></div>`,
+    `<div class="stat"><div class="stat-num">${Object.keys(tipos).length}</div><div class="stat-label">tipos distintos</div></div>`,
+    `<div class="stat"><div class="stat-num">${ctas.length}</div><div class="stat-label">CTAs únicos</div></div>`,
+    `<div class="stat" style="grid-column:span 2"><div class="stat-label" style="margin-bottom:8px">Distribuição por tipo</div>${Object.entries(tipos).map(([t, n]) => `<div style="font-size:0.82rem;color:#ccc;margin:2px 0">• ${escapeHtml(t)} <span style="color:#f97316;font-weight:600">×${n}</span></div>`).join('')}</div>`,
+    `<div class="stat" style="grid-column:span 2"><div class="stat-label" style="margin-bottom:8px">CTAs identificados</div>${ctas.map(c => `<div style="font-size:0.82rem;color:#ccc;margin:2px 0">→ ${escapeHtml(c)}</div>`).join('')}</div>`,
+  ].join('');
+  grid.innerHTML = html;
+}
+
+function openModal(src) {
+  const m = document.getElementById('modal');
+  document.getElementById('modal-img').src = src;
+  m.classList.add('active');
+}
+
+function closeModal(ev) {
+  if (ev && ev.target && ev.target.tagName === 'IMG' && ev.target.id === 'modal-img') return;
+  document.getElementById('modal').classList.remove('active');
+}
+
+function copyCopy(btn, num) {
+  const e = DATA.etapas.find(x => x.numero === num);
+  navigator.clipboard.writeText(e.texto || '').then(() => {
+    btn.classList.add('copied');
+    btn.textContent = '✓ Copiado';
+    setTimeout(() => { btn.classList.remove('copied'); btn.textContent = '📋 Copiar copy bruta'; }, 1500);
+  });
+}
+
+function copyAnalysis(btn, num) {
+  const e = DATA.etapas.find(x => x.numero === num);
+  const a = e.analise || {};
+  const txt = `ETAPA ${num}
+- Tipo: ${a.tipo}
+- Headline: "${a.headline}"
+- Sub: "${a.subheadline}"
+- CTA: "${a.cta}"
+- Mecanismo: ${a.mecanismo}
+- Observações: ${a.observacoes}`;
+  navigator.clipboard.writeText(txt).then(() => {
+    btn.classList.add('copied');
+    btn.textContent = '✓ Copiado';
+    setTimeout(() => { btn.classList.remove('copied'); btn.textContent = '📊 Copiar análise'; }, 1500);
+  });
+}
+
+function escapeHtml(s) {
+  return String(s || '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[c]);
+}
+
+// Active nav highlight on scroll
+function setupScrollSpy() {
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      if (en.isIntersecting) {
+        const id = en.target.id.replace('etapa-', '');
+        document.querySelectorAll('.nav-item').forEach(n => {
+          n.classList.toggle('active', n.getAttribute('href') === '#etapa-' + id);
+        });
+      }
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  document.querySelectorAll('.etapa-card').forEach(c => observer.observe(c));
+}
+
+// Escape closes modal
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') document.getElementById('modal').classList.remove('active');
+});
+
+load().then(() => setTimeout(setupScrollSpy, 100));
+</script>
+
+</body>
+</html>
